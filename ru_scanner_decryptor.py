@@ -27,12 +27,10 @@ def derive_key(encryption_password: bytes, salt: bytes, iterations: int) -> byte
     return key
 
 
-def decrypt(key: bytes, init_vector: bytes, decoded_config_password: bytes) -> str:
+def decrypt(key: bytes, init_vector: bytes, ciphertext: bytes) -> str:
     cipher = Cipher(algorithms.AES(key), modes.CBC(init_vector))
     decryptor = cipher.decryptor()
-    decrypted_password = (
-        decryptor.update(decoded_config_password) + decryptor.finalize()
-    ).decode()
+    decrypted_password = (decryptor.update(ciphertext) + decryptor.finalize()).decode()
 
     return decrypted_password
 
@@ -49,10 +47,10 @@ def main() -> None:
     # Data for decrypt()
     init_vector = b"464R5DFA5DL6LE28"
 
-    decoded_config_password = base64.b64decode(config_password)
+    ciphertext = base64.b64decode(config_password)
 
     key = derive_key(encryption_password, salt, iterations)
-    decrypted_password = decrypt(key, init_vector, decoded_config_password)
+    decrypted_password = decrypt(key, init_vector, ciphertext)
 
     print(f"Decrypted password: \033[91m{decrypted_password}\033[0m")
 
