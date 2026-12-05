@@ -5,7 +5,7 @@
 # Decryptor I wrote while working on Hack The Box - Nest
 # Partway through the box, we get access to VBScript source code for a proprietary project
 # featuring an anti-pattern of password encryption instead of password hashing
-# As a result, we can decrypt the given password and dump the plaintext as seen here
+# As a result, we can decrypt multiple passwords and dump the plaintext as seen here
 
 import base64
 
@@ -35,24 +35,51 @@ def decrypt(key: bytes, init_vector: bytes, ciphertext: bytes) -> str:
     return decrypted_password
 
 
-def main() -> None:
-    # Password as found in RU_Config.xml
-    config_password = b"fTEzAfYDoz1YzkqhQkH6GQFYKp1XY5hm7bjOP86yYxE="
-
-    # Data for derive_key()
-    encryption_password = b"N3st22"
-    salt = b"88552299"
-    iterations = 2
-
-    # Data for decrypt()
-    init_vector = b"464R5DFA5DL6LE28"
-
-    ciphertext = base64.b64decode(config_password)
+def run_decryptor(
+    base64_ciphertext: bytes,
+    encryption_password: bytes,
+    salt: bytes,
+    iterations: int,
+    init_vector: bytes,
+):
+    ciphertext = base64.b64decode(base64_ciphertext)
 
     key = derive_key(encryption_password, salt, iterations)
     decrypted_password = decrypt(key, init_vector, ciphertext)
 
-    print(f"Decrypted password: \033[91m{decrypted_password}\033[0m")
+    return decrypted_password
+
+
+def main() -> None:
+    data = [
+        {
+            "username": "Administrator",
+            "base64_ciphertext": b"yyEq0Uvvhq2uQOcWG8peLoeRQehqip/fKdeG/kjEVb4=",
+            "encryption_password": b"667912",
+            "salt": b"1313Rf99",
+            "iterations": 3,
+            "init_vector": b"1L1SA61493DRV53Z",
+        },
+        {
+            "username": "C.Smith",
+            "base64_ciphertext": b"fTEzAfYDoz1YzkqhQkH6GQFYKp1XY5hm7bjOP86yYxE=",
+            "encryption_password": b"N3st22",
+            "salt": b"88552299",
+            "iterations": 2,
+            "init_vector": b"464R5DFA5DL6LE28",
+        },
+    ]
+
+    for dataset in data:
+        plaintext = run_decryptor(
+            dataset["base64_ciphertext"],
+            dataset["encryption_password"],
+            dataset["salt"],
+            dataset["iterations"],
+            dataset["init_vector"],
+        )
+
+        print(f"{dataset['username']}:{plaintext}")
 
 
 if __name__ == "__main__":
