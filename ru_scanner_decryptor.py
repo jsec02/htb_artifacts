@@ -30,9 +30,9 @@ def derive_key(encryption_password: bytes, salt: bytes, iterations: int) -> byte
 def decrypt(key: bytes, init_vector: bytes, ciphertext: bytes) -> str:
     cipher = Cipher(algorithms.AES(key), modes.CBC(init_vector))
     decryptor = cipher.decryptor()
-    decrypted_password = (decryptor.update(ciphertext) + decryptor.finalize()).decode()
+    plaintext = (decryptor.update(ciphertext) + decryptor.finalize()).decode()
 
-    return decrypted_password
+    return plaintext
 
 
 def run_decryptor(
