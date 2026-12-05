@@ -45,9 +45,9 @@ def run_decryptor(
     ciphertext = base64.b64decode(base64_ciphertext)
 
     key = derive_key(encryption_password, salt, iterations)
-    decrypted_password = decrypt(key, init_vector, ciphertext)
+    plaintext = decrypt(key, init_vector, ciphertext)
 
-    return decrypted_password
+    return plaintext
 
 
 def main() -> None:
